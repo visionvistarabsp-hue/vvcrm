@@ -1,0 +1,101 @@
+
+> real-estate-crm@1.0.0 test
+> node --env-file=.env ./node_modules/vitest/vitest.mjs run
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/User/Music/updated_crmm/crm[39m
+
+ [32m✓[39m src/tests/whatsapp.test.ts [2m([22m[2m21 tests[22m[2m)[22m[90m 33[2mms[22m[39m
+ [32m✓[39m src/tests/incomingReconcile.test.ts [2m([22m[2m15 tests[22m[2m)[22m[90m 40[2mms[22m[39m
+[90mstderr[2m | src/tests/leadAlerts.test.ts[2m > [22m[2mscanUnclaimedLeads[2m > [22m[2mreleases the claim when the email could not be queued
+[22m[39m[leadAlerts] email enqueue failed Error: queue insert failed
+    at [90mC:\Users\User\Music\updated_crmm\crm\[39msrc\tests\leadAlerts.test.ts:213:49
+    at [90mfile:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at runSuite [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+    at startTests [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1271:3[90m)[39m
+
+[90mstderr[2m | src/tests/leadAlerts.test.ts[2m > [22m[2mmarkLeadTouched[2m > [22m[2mnever throws, so a failed stamp cannot fail the user edit
+[22m[39m[leadAlerts] failed to mark lead touched Error: db down
+    at Object.<anonymous> [90m(C:\Users\User\Music\updated_crmm\crm\[39msrc\tests\leadAlerts.test.ts:323:13[90m)[39m
+    at Object.mockCall [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/spy[24m/dist/index.js:61:17[90m)[39m
+    at Object.update [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4mtinyspy[24m/dist/index.js:45:80[90m)[39m
+    at markLeadTouched [90m(C:\Users\User\Music\updated_crmm\crm\[39msrc\lib\leadAlerts.ts:300:8[90m)[39m
+    at [90mC:\Users\User\Music\updated_crmm\crm\[39msrc\tests\leadAlerts.test.ts:326:18
+[90m    at processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+    at [90mfile:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:533:5
+    at runTest [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:11[90m)[39m
+    at runSuite [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///C:/Users/User/Music/updated_crmm/crm/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+
+ [32m✓[39m src/tests/leadAlerts.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 41[2mms[22m[39m
+ [32m✓[39m src/tests/reminders.test.ts [2m([22m[2m58 tests[22m[2m)[22m[90m 93[2mms[22m[39m
+ [32m✓[39m src/tests/reminderScan.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 117[2mms[22m[39m
+ [32m✓[39m src/tests/meetingEmailSend.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 80[2mms[22m[39m
+ [32m✓[39m src/tests/meetingNotifications.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 77[2mms[22m[39m
+ [32m✓[39m src/tests/assistant.test.ts [2m([22m[2m49 tests[22m[2m)[22m[90m 112[2mms[22m[39m
+ [32m✓[39m src/tests/forecast.test.ts [2m([22m[2m28 tests[22m[2m)[22m[90m 23[2mms[22m[39m
+ [32m✓[39m src/tests/units-and-targets.test.ts [2m([22m[2m23 tests[22m[2m)[22m[90m 19[2mms[22m[39m
+ [32m✓[39m src/tests/queue.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 99[2mms[22m[39m
+ [32m✓[39m src/tests/genericWebhook.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 37[2mms[22m[39m
+ [32m✓[39m src/tests/clientPaymentScan.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 94[2mms[22m[39m
+ [32m✓[39m src/tests/incomingLeadSync.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32m✓[39m src/tests/emailHandler.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m src/tests/search.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m src/tests/tallyIntegrationConfigApi.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 40[2mms[22m[39m
+ [32m✓[39m src/tests/tallyErp9.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 23[2mms[22m[39m
+ [32m✓[39m src/tests/projectMatch.test.ts [2m([22m[2m15 tests[22m[2m)[22m[90m 31[2mms[22m[39m
+ [32m✓[39m src/tests/paymentEmail.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 98[2mms[22m[39m
+ [32m✓[39m src/tests/leadOperations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 33[2mms[22m[39m
+ [32m✓[39m src/tests/messageLog.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 15[2mms[22m[39m
+ [32m✓[39m src/tests/leadWorkspace.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m src/tests/smtpConfig.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/tests/leadIdempotency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 43[2mms[22m[39m
+ [32m✓[39m src/tests/entityPicker.test.ts [2m([22m[2m18 tests[22m[2m)[22m[90m 56[2mms[22m[39m
+ [32m✓[39m src/tests/single-admin.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32m✓[39m src/tests/password.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1002[2mms[22m[39m
+ [32m✓[39m src/tests/middleware.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 23[2mms[22m[39m
+ [32m✓[39m src/tests/integration/auth-workflow.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 2767[2mms[22m[39m
+ [32m✓[39m src/tests/secrets.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/tests/emailSender.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/apiScope.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32m✓[39m src/tests/handlerStatus.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 28[2mms[22m[39m
+ [32m✓[39m src/tests/aiBrief.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 15[2mms[22m[39m
+ [32m✓[39m src/tests/collections.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 32[2mms[22m[39m
+ [32m✓[39m src/tests/updateLeadConflict.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 25[2mms[22m[39m
+ [32m✓[39m src/tests/meetingUnitNo.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 78[2mms[22m[39m
+ [32m✓[39m src/tests/commissions.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/forecast-period.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/tests/metaSignature.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/tests/statusMachine.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/tests/envExample.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 986[2mms[22m[39m
+   [33m[2m✓[22m[39m single .env configuration[2m > [22mdocuments every environment variable read by runtime code and tests in .env [33m980[2mms[22m[39m
+ [32m✓[39m src/tests/followupReminder.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 43[2mms[22m[39m
+ [32m✓[39m src/tests/themeTokens.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/verifyExpectations.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/tests/notifications.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/tests/team-leader-permissions.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/tests/newLeadForm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32m✓[39m src/tests/projectCodeGeneration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/customerHistory.test.ts [2m([22m[2m14 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/easyPayment.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/leadExport.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/tests/duplicates.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/tests/utils.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m src/tests/metaSources.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m src/tests/dashboardClientImports.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 3744[2mms[22m[39m
+   [33m[2m✓[22m[39m DashboardClient UI contract[2m > [22mexports the stat and card primitives required by the dashboard [33m3697[2mms[22m[39m
+ [32m✓[39m src/tests/commissionsPage.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 69[2mms[22m[39m
+ [32m✓[39m src/tests/teamPage.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 23[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m59 passed[39m[22m[90m (59)[39m
+[2m      Tests [22m [1m[32m671 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (672)[39m
+[2m   Start at [22m 16:59:47
+[2m   Duration [22m 23.19s[2m (transform 7.05s, setup 0ms, collect 171.34s, tests 10.37s, environment 22ms, prepare 21.40s)[22m
+

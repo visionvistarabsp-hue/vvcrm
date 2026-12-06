@@ -1,0 +1,22 @@
+# --- dependency locks ---
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- env / secrets (never commit real values) ---
+# `.env` is the only local config file; all env variants stay ignored.
+.env*
+
+# --- misc ---
+.DS_Store
+*.log
+coverage/
+.vitest/
+.vercel/
+
+# NOTE: `drizzle/` is deliberately NOT ignored. The migration .sql files and
+# meta/_journal.json are read from disk at runtime by src/lib/db/migrate.ts,
+# so they must ship with the repo or a fresh clone / CI job cannot migrate.
