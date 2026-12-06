@@ -16,9 +16,9 @@ Requires **Node.js 22.x** and PostgreSQL (Neon works well). Environment variable
 | `LOCAL_STORAGE_DIR`, `R2_*`, `R2_PUBLIC_URL` | Local disk or Cloudflare R2 settings; leave `R2_*` empty for local storage |
 | `EMAIL_FROM`, `EMAIL_FROM_NAME` | Default sender address and name |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_APP_PASSWORD` | Gmail SMTP App Password transport; `SMTP_APP_PASSWORD` is required, not `SMTP_PASSWORD` |
-| `RESEND_API_KEY` | Optional fallback email transport when SMTP is not configured |
+| `RESEND_API_KEY` | Optional fallback email transport for notifications; authentication OTP always uses SMTP |
 | `WEBHOOK_SECRET`, `CRON_SECRET` | Bearer secrets for the lead webhook and queue drainer |
-| `SETTINGS_ENCRYPTION_KEY` | Generated once; rotating it makes existing encrypted settings unreadable |
+| `SETTINGS_ENCRYPTION_KEY` | Required for secure OTP code hashing and encrypted settings; generate once and do not rotate without re-encrypting settings |
 | `NEXT_PUBLIC_APP_URL` | Public origin used in generated links |
 | `FB_PAGE_ACCESS_TOKEN`, `FB_PAGE_ID`, `META_APP_SECRET`, `META_LEADS_VERIFY_TOKEN`, `META_FB_PAGE_ID`, `IG_BUSINESS_ACCOUNT_ID`, `META_FORM_SOURCES` | Optional Meta lead webhook integration |
 | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_FROM_PHONE`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANGUAGE` | Optional WhatsApp lead alerts |

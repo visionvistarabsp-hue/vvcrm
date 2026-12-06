@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { withPublic } from '@/lib/handlers';
 import { requestMeta } from '@/lib/api';
-import { login } from '@/lib/auth';
-import { setSessionCookie } from '@/lib/session';
+import { beginLoginOtp } from '@/lib/auth-otp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,9 +16,11 @@ const bodySchema = z.object({
 
 export const POST = withPublic(async (req) => {
   const body = bodySchema.parse(await req.json().catch(() => ({})));
-
-  const { token, maxAgeSeconds, user } = await login(body.email, body.password, body.role ?? null, requestMeta(req));
-  await setSessionCookie(token, maxAgeSeconds);
-
-  return { user };
+  const { challengeId } = await beginLoginOtp(
+    body.email,
+    body.password,
+    body.role ?? null,
+    requestMeta(req),
+  );
+  return { requiresOtp: true, challengeId };
 });

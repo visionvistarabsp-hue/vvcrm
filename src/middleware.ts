@@ -19,8 +19,10 @@ const SESSION_COOKIE = 'sp_session';
 const PUBLIC_PREFIXES = [
   '/login',
   '/signup',
+  '/forgot-password',
   '/api/auth/login',
   '/api/auth/signup',
+  '/api/auth/password',
   '/api/auth/logout',
   '/api/auth/me',
   '/api/auth/session',

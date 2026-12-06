@@ -65,7 +65,7 @@ describe('middleware authentication redirects', () => {
   });
 
   it('always renders public pages even with a cookie', () => {
-    for (const path of ['/login', '/signup']) {
+    for (const path of ['/login', '/signup', '/forgot-password']) {
       const res = middleware(request(path, 'sp_session=stale-or-expired'));
       expect(res.status).toBe(200);
       expect(location(res)).toBeNull();
@@ -80,10 +80,17 @@ describe('middleware authentication redirects', () => {
   });
 
   it('lets public API auth routes through without a session', () => {
-    const res = middleware(request('/api/auth/login'));
-
-    expect(res.status).toBe(200);
-    expect(res.headers.get('x-middleware-next')).toBe('1');
+    for (const path of [
+      '/api/auth/login',
+      '/api/auth/login/verify',
+      '/api/auth/signup/verify',
+      '/api/auth/password/forgot',
+      '/api/auth/password/reset',
+    ]) {
+      const res = middleware(request(path));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('x-middleware-next')).toBe('1');
+    }
   });
 });
 

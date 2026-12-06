@@ -23,6 +23,8 @@ export default function LoginForm({ demoMode }: { demoMode: boolean }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'ADMIN' | 'TEAM_LEADER'>('TEAM_LEADER');
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,9 +35,19 @@ export default function LoginForm({ demoMode }: { demoMode: boolean }) {
     setSubmitting(true);
     setError(null);
     try {
-      await fetcher<{ user: CurrentUser }>('/api/auth/login', {
+      if (!challengeId) {
+        const result = await fetcher<{ challengeId: string; requiresOtp: true }>('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password, role }),
+        });
+        setChallengeId(result.challengeId);
+        setSubmitting(false);
+        return;
+      }
+
+      await fetcher<{ user: CurrentUser }>('/api/auth/login/verify', {
         method: 'POST',
-        body: JSON.stringify({ email, password, role }),
+        body: JSON.stringify({ challengeId, code }),
       });
       // Full navigation so every server-rendered layout picks up the new session.
       router.replace(safeNext(params.get('next')));
@@ -79,42 +91,70 @@ export default function LoginForm({ demoMode }: { demoMode: boolean }) {
           </>
         ) : (
           <form onSubmit={submit} className="space-y-5">
-            <Field label="Email">
-              <Input
-                type="email"
-                name="email"
-                autoComplete="username"
-                required
-                autoFocus
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-              />
-            </Field>
-            <Field label="Password">
-              <Input
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-            </Field>
-
-            <Field label="Role">
-              <select
-                name="role"
-                value={role}
-                onChange={(e) => setRole(e.target.value as 'ADMIN' | 'TEAM_LEADER')}
-                className="input"
-              >
-                <option value="ADMIN">Admin</option>
-                <option value="TEAM_LEADER">Team Leader</option>
-              </select>
-              <p className="mt-1 text-xs text-ink-faint">Sign in as your assigned role.</p>
-            </Field>
+            {challengeId ? (
+              <>
+                <p className="text-sm text-ink-muted">
+                  We sent a 6-digit sign-in code to <strong>{email}</strong>.
+                </p>
+                <Field label="Email verification code">
+                  <Input
+                    type="text"
+                    name="code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    autoFocus
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                  />
+                </Field>
+              </>
+            ) : (
+              <>
+                <Field label="Email">
+                  <Input
+                    type="email"
+                    name="email"
+                    autoComplete="username"
+                    required
+                    autoFocus
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@company.com"
+                  />
+                </Field>
+                <Field label="Password">
+                  <Input
+                    type="password"
+                    name="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                  />
+                </Field>
+                <div className="flex items-center justify-between gap-4">
+                  <Field label="Role">
+                    <select
+                      name="role"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value as 'ADMIN' | 'TEAM_LEADER')}
+                      className="input"
+                    >
+                      <option value="ADMIN">Admin</option>
+                      <option value="TEAM_LEADER">Team Leader</option>
+                    </select>
+                    <p className="mt-1 text-xs text-ink-faint">Sign in as your assigned role.</p>
+                  </Field>
+                  <Link href="/forgot-password" className="mt-5 shrink-0 text-sm font-bold text-primary-700 hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+              </>
+            )}
 
             {error && (
               <p role="alert" className="rounded-xl bg-error-50 px-4 py-3 text-sm font-medium text-error-700">
@@ -122,7 +162,22 @@ export default function LoginForm({ demoMode }: { demoMode: boolean }) {
               </p>
             )}
 
-            <Button type="submit" loading={submitting} className="w-full">Sign in</Button>
+            <Button type="submit" loading={submitting} className="w-full">
+              {challengeId ? 'Verify and sign in' : 'Send verification code'}
+            </Button>
+            {challengeId && (
+              <button
+                type="button"
+                className="w-full text-sm font-medium text-primary-700 hover:underline"
+                onClick={() => {
+                  setChallengeId(null);
+                  setCode('');
+                  setError(null);
+                }}
+              >
+                Use a different account
+              </button>
+            )}
           </form>
         )}
 

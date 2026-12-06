@@ -16,6 +16,8 @@ const EMPTY = { name: '', email: '', password: '', confirm: '' };
 export default function SignupForm() {
   const router = useRouter();
   const [form, setForm] = useState(EMPTY);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,11 +45,20 @@ export default function SignupForm() {
 
     setSubmitting(true);
     try {
-      await fetcher<{ user: CurrentUser }>('/api/auth/signup', {
+      if (!challengeId) {
+        const result = await fetcher<{ challengeId: string; requiresOtp: true }>('/api/auth/signup', {
+          method: 'POST',
+          body: JSON.stringify({ name: form.name, email: form.email, password: form.password }),
+        });
+        setChallengeId(result.challengeId);
+        setSubmitting(false);
+        return;
+      }
+
+      await fetcher<{ user: CurrentUser }>('/api/auth/signup/verify', {
         method: 'POST',
-        body: JSON.stringify({ name: form.name, email: form.email, password: form.password }),
+        body: JSON.stringify({ challengeId, code }),
       });
-      // Signup signs the user in, so go straight to the app.
       router.replace('/');
       router.refresh();
     } catch (err) {
@@ -75,51 +86,75 @@ export default function SignupForm() {
 
       <div className="card bg-surface p-6">
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Full name">
-            <Input
-              name="name"
-              autoComplete="name"
-              required
-              autoFocus
-              value={form.name}
-              onChange={set('name')}
-              placeholder="e.g. Ravi Kumar"
-            />
-          </Field>
-          <Field label="Email">
-            <Input
-              type="email"
-              name="email"
-              autoComplete="username"
-              required
-              value={form.email}
-              onChange={set('email')}
-              placeholder="you@company.com"
-            />
-          </Field>
-          <Field label="Password" hint={`At least ${MIN_PASSWORD_LENGTH} characters, with a letter and a number`}>
-            <Input
-              type="password"
-              name="password"
-              autoComplete="new-password"
-              required
-              minLength={MIN_PASSWORD_LENGTH}
-              value={form.password}
-              onChange={set('password')}
-              placeholder="••••••••"
-            />
-          </Field>
-          <Field label="Confirm password">
-            <Input
-              type="password"
-              name="confirm"
-              autoComplete="new-password"
-              required
-              value={form.confirm}
-              onChange={set('confirm')}
-              placeholder="••••••••"
-            />
-          </Field>
+          {challengeId ? (
+            <>
+              <p className="text-sm text-ink-muted">
+                We sent a 6-digit verification code to <strong>{form.email}</strong>.
+              </p>
+              <Field label="Email verification code">
+                <Input
+                  type="text"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  required
+                  autoFocus
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="000000"
+                />
+              </Field>
+            </>
+          ) : (
+            <>
+              <Field label="Full name">
+                <Input
+                  name="name"
+                  autoComplete="name"
+                  required
+                  autoFocus
+                  value={form.name}
+                  onChange={set('name')}
+                  placeholder="e.g. Ravi Kumar"
+                />
+              </Field>
+              <Field label="Email">
+                <Input
+                  type="email"
+                  name="email"
+                  autoComplete="username"
+                  required
+                  value={form.email}
+                  onChange={set('email')}
+                  placeholder="you@company.com"
+                />
+              </Field>
+              <Field label="Password" hint={`At least ${MIN_PASSWORD_LENGTH} characters, with a letter and a number`}>
+                <Input
+                  type="password"
+                  name="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={MIN_PASSWORD_LENGTH}
+                  value={form.password}
+                  onChange={set('password')}
+                  placeholder="••••••••"
+                />
+              </Field>
+              <Field label="Confirm password">
+                <Input
+                  type="password"
+                  name="confirm"
+                  autoComplete="new-password"
+                  required
+                  value={form.confirm}
+                  onChange={set('confirm')}
+                  placeholder="••••••••"
+                />
+              </Field>
+            </>
+          )}
 
           {error && (
             <p role="alert" className="rounded-lg bg-error-50 px-3 py-2 text-sm font-medium text-error-700">
@@ -127,7 +162,22 @@ export default function SignupForm() {
             </p>
           )}
 
-          <Button type="submit" loading={submitting} className="w-full">Create account</Button>
+          <Button type="submit" loading={submitting} className="w-full">
+            {challengeId ? 'Verify email and create account' : 'Create account'}
+          </Button>
+          {challengeId && (
+            <button
+              type="button"
+              className="w-full text-sm font-medium text-primary-700 hover:underline"
+              onClick={() => {
+                setChallengeId(null);
+                setCode('');
+                setError(null);
+              }}
+            >
+              Change signup details
+            </button>
+          )}
         </form>
 
         <p className="mt-5 text-center text-sm text-ink-muted">

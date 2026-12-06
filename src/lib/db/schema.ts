@@ -85,6 +85,28 @@ export const sessions = pgTable('sessions', {
   index('idx_sessions_expires').on(t.expiresAt),
 ]);
 
+// Short-lived email verification challenges for login, signup and password reset.
+export type AuthOtpPurpose = 'LOGIN' | 'SIGNUP' | 'PASSWORD_RESET';
+
+export const authOtpChallenges = pgTable('auth_otp_challenges', {
+  id: id(),
+  email: text('email').notNull(),
+  purpose: text('purpose').$type<AuthOtpPurpose>().notNull(),
+  codeHash: text('code_hash').notNull(),
+  userId: text('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name'),
+  passwordHash: text('password_hash'),
+  ip: text('ip'),
+  attempts: integer('attempts').notNull().default(0),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }),
+  createdAt: now(),
+}, (t) => [
+  index('idx_auth_otp_email_purpose_created').on(t.email, t.purpose, t.createdAt),
+  index('idx_auth_otp_ip_created').on(t.ip, t.createdAt),
+  index('idx_auth_otp_expires').on(t.expiresAt),
+]);
+
 // ------------------------------------------------------------------
 // Projects / Towers / Units inventory
 // ------------------------------------------------------------------

@@ -3,7 +3,7 @@ import { db } from './db';
 import { users, type User } from './db/schema';
 import { ROLES, ROLE_PERMISSIONS, type Role } from './constants';
 import { ApiError } from './api';
-import { hashPassword, verifyPassword, checkPasswordPolicy } from './password';
+import { verifyPassword } from './password';
 import {
   createSession,
   destroySession,
@@ -17,10 +17,9 @@ import {
 /**
  * Session-based authentication against our own `users` table.
  *
- * The identity is the email + password pair; the session is an opaque token in
- * an httpOnly cookie backed by the `sessions` table (see ./session.ts). There is
- * no external identity provider — the middleware only checks that the cookie is
- * present, and everything below is the authoritative check.
+ * The first factor is email + password, followed by an email OTP for every
+ * interactive login. The session is an opaque token in an httpOnly cookie
+ * backed by the `sessions` table (see ./session.ts).
  */
 
 /** The subset of the user row the app is allowed to see. */
@@ -126,53 +125,6 @@ export async function authenticate(email: string, password: string): Promise<Aut
   return { ok: true, user };
 }
 
-export type RegisterInput = {
-  name: string;
-  email: string;
-  password: string;
-  phone?: string | null;
-};
-
-/**
- * Create a new account. Throws ApiError(422) with a field-level message so the
- * signup form can render it directly.
- */
-export async function registerUser(input: RegisterInput): Promise<User> {
-  const name = input.name.trim();
-  const email = normalizeEmail(input.email);
-
-  if (name.length < 2) throw new ApiError(422, 'Name must be at least 2 characters', 'INVALID_NAME');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new ApiError(422, 'Enter a valid email address', 'INVALID_EMAIL');
-  }
-  const policy = checkPasswordPolicy(input.password);
-  if (policy) throw new ApiError(422, policy, 'WEAK_PASSWORD');
-
-  // Self-service registration always creates a TEAM_LEADER. The ADMIN role can
-  // only be established through the one-time bootstrap mechanism; it is never
-  // assignable via signup, role update, or any ordinary API.
-  const role: Role = 'TEAM_LEADER';
-
-  const existing = await findUserByEmail(email);
-  if (existing) {
-    throw new ApiError(409, 'An account with that email already exists', 'EMAIL_TAKEN');
-  }
-
-  const passwordHash = await hashPassword(input.password);
-  const rows = await db
-    .insert(users)
-    .values({ name, email, passwordHash, role, phone: input.phone ?? null })
-    .onConflictDoNothing()
-    .returning();
-
-  const created = rows[0];
-  if (!created) {
-    // Lost the race against a concurrent signup for the same address.
-    throw new ApiError(409, 'An account with that email already exists', 'EMAIL_TAKEN');
-  }
-  return created;
-}
-
 // ------------------------------------------------------------------
 // Session lifecycle
 // ------------------------------------------------------------------
@@ -182,57 +134,25 @@ export interface RequestMeta {
   userAgent?: string | null;
 }
 
-/** Sign in: verify credentials, then create the session row. Returns the token. */
-export async function login(
-  email: string,
-  password: string,
-  selectedRole: Role | null,
+/** Create a session after the caller has verified the user's email OTP. */
+export async function createSessionAfterOtp(
+  userId: string,
   meta: RequestMeta = {},
 ): Promise<{ token: string; maxAgeSeconds: number; user: CurrentUser }> {
-  const result = await authenticate(email, password);
-  if (!result.ok) {
-    const message =
-      result.reason === 'inactive'
-        ? 'This account has been deactivated'
-        : 'Invalid email or password';
-    throw new ApiError(
-      401,
-      message,
-      result.reason === 'inactive' ? 'ACCOUNT_INACTIVE' : 'INVALID_CREDENTIALS',
-    );
+  const user = await findUserById(userId);
+  if (!user || !user.isActive) {
+    throw new ApiError(401, 'This account is no longer available', 'ACCOUNT_INACTIVE');
   }
 
-  // The backend is authoritative for the user's role. The frontend selection is
-  // only a hint; it must match the role stored in the database or login is
-  // rejected. Never trust the client role for authorization.
-  if (selectedRole && result.user.role !== selectedRole) {
-    throw new ApiError(
-      401,
-      `Account is registered as a ${result.user.role === 'ADMIN' ? 'Admin' : 'Team Leader'}, not a ${selectedRole === 'ADMIN' ? 'Admin' : 'Team Leader'}`,
-      'ROLE_MISMATCH',
-    );
-  }
-
-  const session = await createSession(result.user.id, meta);
-  await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, result.user.id));
-
-  // Opportunistic cleanup so the sessions table does not grow without bound.
+  const session = await createSession(user.id, meta);
+  await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
   await purgeExpiredSessions().catch(() => undefined);
 
   return {
     token: session.token,
     maxAgeSeconds: session.maxAgeSeconds,
-    user: toCurrentUser(result.user),
+    user: toCurrentUser(user),
   };
-}
-
-/** Sign in a freshly created account, so signup lands the user already signed in. */
-export async function registerAndLogin(
-  input: RegisterInput,
-  meta: RequestMeta = {},
-): Promise<{ token: string; maxAgeSeconds: number; user: CurrentUser }> {
-  const user = await registerUser(input);
-  return login(user.email, input.password, null, meta);
 }
 
 /** Sign out: delete the session row for the current cookie and clear the cookie. */

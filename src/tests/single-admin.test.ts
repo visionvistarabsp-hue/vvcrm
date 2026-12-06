@@ -48,7 +48,6 @@ const lastInsert = () => (insert.mock.results[insert.mock.results.length - 1]?.v
 const lastUpdate = () => (update.mock.results[update.mock.results.length - 1]?.value as { args: any })?.args;
 
 const { bootstrapAdminUser } = await import('@/lib/db/ensure-admin');
-const { registerUser } = await import('@/lib/auth');
 const { userUpdateSchema } = await import('@/lib/validators');
 
 describe('single-ADMIN enforcement', () => {
@@ -106,22 +105,6 @@ describe('single-ADMIN enforcement', () => {
       expect(result.created).toBe(true);
       expect(result.id).toBe('user-1');
       expect(lastUpdate().role).toBe('ADMIN');
-    });
-  });
-
-  describe('registerUser always assigns TEAM_LEADER', () => {
-    it('ignores any role input and creates TEAM_LEADER', async () => {
-      select.mockReturnValue(makeChain([])); // no existing user with that email
-      insert.mockReturnValue(makeChain([{ id: 'user-1', email: 'new@example.com', role: 'TEAM_LEADER' }]));
-
-      const user = await registerUser({
-        name: 'New User',
-        email: 'new@example.com',
-        password: 'Secret123!',
-      });
-
-      expect(user.role).toBe('TEAM_LEADER');
-      expect(lastInsert().role).toBe('TEAM_LEADER');
     });
   });
 
