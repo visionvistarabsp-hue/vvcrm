@@ -46,12 +46,12 @@ Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_APP_PASSWORD`; senders come
 
 Due follow-up jobs are drained by `POST /api/internal/process-queue` (25 per run), which requires `Authorization: Bearer $CRON_SECRET`. Keep `CRON_SECRET` set.
 
-- `vercel.json` already declares this route as a Vercel Cron (`*/5 * * * *`); Vercel sends the bearer secret automatically.
-- On other hosts, configure an equivalent cron/scheduled task with the same bearer header.
+- The repository's GitHub Actions workflow (`.github/workflows/cron-process-queue.yml`) calls this endpoint every five minutes. Configure the repository Actions secret `CRON_SECRET` to match the deployed app and the Actions variable `APP_URL` to the deployed origin (without a trailing slash).
+- Scheduled GitHub Actions run from the default branch and may be delayed during high load. On Vercel Pro, you can instead configure a Vercel Cron and disable the GitHub Actions schedule to avoid duplicate invocations.
 
 ## Vercel
 
-`vercel.json` sets `framework: "nextjs"` and the cron above. Configure all environment variables in the Vercel dashboard, then deploy normally. `next start` is available after `npm run build`; serverless deployments use Next's own handler.
+`vercel.json` sets `framework: "nextjs"`. The queue schedule is handled by GitHub Actions so it also works on Vercel Hobby. Configure all environment variables in the Vercel dashboard, then deploy normally. `next start` is available after `npm run build`; serverless deployments use Next's own handler.
 
 ## Simple UI
 
